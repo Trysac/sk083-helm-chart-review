@@ -29,9 +29,9 @@ is available) with statement coverage >= 80 % of the library, documentation mani
 | `testdata/` | Optional fixtures and golden files used by tests. |
 | `scripts/check/` | The single definition of the quality gates. |
 | `docs/` | Architecture, decisions (ADRs), testing, security, project record, stack. |
-| `fabrica.json` | Install and check commands used by the factory and CI. |
+| `fabrica.json` | Install and check commands used by the factory and local validation. |
 | `docs-manifest.json` | Documentation files the docs gate requires. |
-| `.github/` | CI wrapper and Dependabot configuration. |
+| `.github/` | Dependabot configuration (no GitHub Actions; validated locally). |
 
 ## Conventions
 
