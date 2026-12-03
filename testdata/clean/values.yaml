@@ -1,0 +1,31 @@
+# inert sample, never executed
+# Number of pod replicas.
+replicaCount: 1
+# Container image settings.
+image:
+  repository: nginx
+  tag: "1.25.0"
+# Pod resources.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+# Pod security context.
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+# Liveness probe.
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+# Readiness probe.
+readinessProbe:
+  httpGet:
+    path: /
+    port: 80
+# Label value.
+label: web

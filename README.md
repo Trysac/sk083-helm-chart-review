@@ -1,55 +1,64 @@
 # helm-chart-review
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/Trysac/sk083-helm-chart-review.svg)](https://pkg.go.dev/github.com/Trysac/sk083-helm-chart-review)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk083-helm-chart-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk083-helm-chart-review/actions/workflows/ci.yml)
+Offline review of Helm charts: resource limits, image tags, security context, probes, values design and template hygiene. The `helmrev` CLI never runs helm, never touches a cluster and uses no network.
 
-Review Helm charts from files or rendered output: values design, template hygiene, resource limits, security context, probes, image tags. Offline; no cluster access
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Teams that publish Helm charts often ship insecure defaults, fragile templates and workloads without resource limits or security context. This tool reviews the chart files, or a rendered YAML file, and reports findings before the chart is released.
 
 ## Install
 
 ```sh
-go get github.com/Trysac/sk083-helm-chart-review
+go install github.com/Trysac/sk083-helm-chart-review/cmd/helmrev@latest
 ```
 
-Requires Go 1.23 or newer. No dependencies outside the standard library.
+The free skill in `skill/helm-chart-review/` works without the CLI (sh and awk scripts for R02 and R05).
 
 ## Usage
 
-```go
-package main
+```sh
+helmrev scan CHART_DIR [--rendered FILE] [--format json|md]
+```
 
-import (
-	"errors"
-	"fmt"
+Example run on a clean sample chart:
 
-	"github.com/Trysac/sk083-helm-chart-review"
-)
+```sh
+helmrev scan testdata/clean
+```
 
-func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := helmchartreview.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
+Output:
 
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := helmchartreview.Normalize("   "); errors.Is(err, helmchartreview.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
+```json
+{
+  "findings": [],
+  "count": 0
 }
 ```
 
-## Documentation
+Rules (see `docs/rules.md`):
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- SK083-R01 no resources requests/limits
+- SK083-R02 image tag latest or empty
+- SK083-R03 securityContext absent or unsafe
+- SK083-R04 no liveness/readiness probes
+- SK083-R05 `.Values` path missing from values.yaml
+- SK083-R06 undocumented top-level value
+- SK083-R07 unquoted template value
+
+With `--rendered FILE` (output of `helm template`, supplied as a file) rules R01 to R04 run on every workload document. Details are in `docs/usage.md`.
+
+The rules use line-based heuristics, not a full YAML or Go-template parser, so they can miss issues or report false positives. See `docs/rules.md` for the caveat of each rule.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | no findings |
+| 1 | at least one finding |
+| 2 | usage error or unreadable input |
+
+## Security
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model and the limits of the tool.
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+MIT

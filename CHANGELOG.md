@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the `helmrev scan` CLI with rules SK083-R01 to R07 (resources, image tags, securityContext, probes, missing and undocumented values, unquoted strings), JSON and Markdown output, plus lite and pro skill packs.
 - Initial project structure from the factory utility template.

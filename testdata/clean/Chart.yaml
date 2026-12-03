@@ -1,0 +1,5 @@
+# inert sample, never executed
+apiVersion: v2
+name: clean
+version: 0.1.0
+appVersion: "1.25.0"

@@ -9,8 +9,9 @@
 | gofmt + go vet | The canonical formatter and static checks; no configuration to maintain. |
 | go test (race detector, cover) | Built-in tests, runnable examples, race detection and coverage. |
 | govulncheck | Official scanner that reports only vulnerabilities reachable from the code. |
-| gitleaks | Secret scanning locally and in CI. |
-| GitHub Actions + Dependabot | Thin CI wrapper over the local gates; weekly dependency updates. |
+| gitleaks | Secret scanning of the repository. |
+
+The library uses only the Go standard library.
 
 ## Discarded
 

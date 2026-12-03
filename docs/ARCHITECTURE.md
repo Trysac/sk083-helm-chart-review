@@ -1,30 +1,5 @@
 # Architecture
 
-## Purpose
+The library (package `helmchartreview`) has three layers: loading (`LoadChart`, with size, count and depth limits; symlinks are skipped), rules (`ReviewChart` and `ReviewRendered`, line-based heuristics over values.yaml and templates) and output (`FormatJSON` and `FormatMarkdown`). `Run` implements the CLI, and `cmd/helmrev` only calls it.
 
-`github.com/Trysac/sk083-helm-chart-review` is a small, dependency-free Go library: Review Helm charts from files or rendered output: values design, template hygiene, resource limits, security context, probes, image tags. Offline; no cluster access
-
-## Shape
-
-```text
-caller code --> package helmchartreview (repository root)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- internal/ (optional private helpers)
-```
-
-- **Public API**: every exported identifier of the root package. Unexported identifiers and
-  `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
-  custom one) instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+Findings are sorted by file, line, rule and message, so output is deterministic. All errors are `*Error` values with a stable `Code` (`usage`, `io`, `not_chart`, `too_large`). The tool never executes templates, never reads the environment and never uses the network.
