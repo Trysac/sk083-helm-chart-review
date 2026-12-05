@@ -1,6 +1,8 @@
 ---
 name: helm-chart-review
 description: "Review Helm charts from files or rendered output: values design, template hygiene, resource limits, security context, probes, image tags. Offline; no cluster access. Use when reviewing a Helm chart or its rendered templates."
+metadata:
+  version: "1.0.0"
 ---
 
 # Helm chart review (lite)
@@ -10,6 +12,14 @@ description: "Review Helm charts from files or rendered output: values design, t
 - A directory has `Chart.yaml` and `templates/`.
 - The user asks to review a Helm chart or designs `values.yaml`.
 - The user attaches `helm template` output.
+
+## When NOT to use
+
+- Plain rendered manifests with no chart: use k8s-manifest-review.
+- Secrets in values files: use iac-secrets-review.
+- Live release state in a cluster: the review is offline; use helm and kubectl for that.
+- Image hardening: use dockerfile-hardening.
+- Rollout strategy across environments: use deploy-plan-rollback.
 
 ## Agent flow
 
